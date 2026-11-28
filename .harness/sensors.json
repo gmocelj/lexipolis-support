@@ -6,104 +6,122 @@
   "protected": [
     ".harness/**",
     ".claude/settings.json",
-    "rules/**",
-    "404.html",
-    ".github/workflows/**"
+    ".github/workflows/**",
+    "**/*.html",
+    "style.css",
+    "site.js",
+    "assets/**",
+    "rules/**"
   ],
   "rule_guidance": {
-    "broken-link": "A visitor lands on GitHub Pages' 404. Fix the href to the page that exists (directory links end with '/'); if you renamed or moved a page, update every link to it — and never move support/ or privacy/, their URLs are in the App Store and Google Play listings.",
+    "broken-link": "A visitor lands on GitHub Pages' 404. Links are generated: fix the page path or placeholder in the app repo's tool/help/site_pages.py or the source text, then re-export. Never move /, /support/ or /privacy/: the stores and the app link to them.",
     "broken-fragment": "The link jumps nowhere. Point it at an id that exists in the target page, or add the id to the heading it means. Generated rules pages get ids from the app's export, not by hand.",
-    "not-deployed": "The file is in the repo but will not be published: the Pages workflow copies only the entries in its `cp -R` line. Add the new top-level entry there (a human approves workflow edits), or remove the file if it is not part of the site.",
-    "bilingual-page": "Every hand-written page is Serbian (Latin) first with exactly one <section class=\"lang\" lang=\"en\"> holding the English version. Add or merge the English section; do not split a page into per-language files.",
-    "ijekavian": "The site's Serbian is ekavian, Latin script: pre, posle, vreme, mesto, reka, provera, uvek, deo, primer, menjati. Rewrite the word in ekavian. Croatian, Bosnian and Montenegrin text belongs only in the generated rules pages.",
+    "not-deployed": "The file is in the repo but will not be published: the Pages workflow copies only the entries in its `cp -R` line. When the export adds a top-level entry (e.g. a new language folder), add it there (a human approves workflow edits).",
     "external-resource": "The site promises no trackers and loads nothing from other origins. Copy the asset into the repo and reference it relatively, or drop it. Links (<a href>) to other sites are fine.",
     "tracker": "No analytics, tag managers or third-party fonts on this site — the privacy policy says so. Remove it; if the user really wants analytics, the privacy policy and store listings must change first, which is their decision.",
     "script-api": "Scripts on this site must not store data or call the network (the rules script says 'No tracking/storage'). Do it without storage or network, or ask the user.",
-    "one-language-change": "Users read both languages. Make the same change in the other language unless it is a pure typo fix in one of them; if you deliberately left it, say why in your answer.",
-    "effective-date": "The Serbian 'Važi od' and English 'Effective' dates must be the same day. Correct the wrong one.",
-    "date-not-updated": "A changed privacy policy or terms need a new effective date in both languages — unless the edit is only a typo or link fix. Ask the user which date to use if it is not clear; do not invent one.",
-    "meta-description": "The description is the search-result snippet people decide on. Write 120–155 characters in Serbian (the page's language) saying what the page helps with, and keep og:description the same text.",
-    "canonical": "Each hand-written page has <link rel=\"canonical\"> with its own absolute URL under https://gmocelj.github.io/lexipolis-support/, ending in '/'. Copy the pattern from another page; never point it at a different page.",
-    "social-meta": "Shared links need the og:* and twitter:card tags in the static HTML: copy the block from another hand-written page and change title, description and og:url (= canonical). og:image stays the absolute https URL of assets/og.png.",
-    "generated-drift": "rules/ and 404.html are generated from the Lexipolis app (assets/help/rules/*.json → tool/help/export_rules.py). Revert hand edits here and change the JSON in the app repo instead; to update the site, export there and copy rules/ and 404.html over."
+    "generated-drift": "The whole website is generated from the Lexipolis app repo (tool/help/export_rules.py: tool/help/site/*.json, tool/help/site/legal/*.html, assets/help/rules/*.json, app ARB labels). Revert hand edits here; change the source in the app repo, commit it there, export, and replace the site files here with the output."
   },
   "sensors": [
     {
-      "id": "site-html", "title": "HTML structure and page conventions", "kind": "maintainability",
-      "tier": "turn", "paths": ["**/*.html"],
+      "id": "site-html",
+      "title": "HTML structure and page conventions",
+      "kind": "maintainability",
+      "tier": "turn",
+      "paths": [
+        "**/*.html"
+      ],
       "command": "{python} {harness}/tools/site_check.py html",
       "on_edit": "{python} {harness}/tools/site_check.py html {file}",
-      "rule_pattern": ":\\d+: ([a-z-]+) — ", "show_regex": ":\\d+: [a-z-]+ — ",
-      "guidance": "Close every non-void element you open, keep ids unique, give each <img> an alt (alt=\"\" when decorative). Hand-written pages keep the shared skeleton of the others: lang=\"sr-Latn\", charset, viewport, title, the same header nav, one English section."
+      "rule_pattern": ":\\d+: ([a-z-]+) — ",
+      "show_regex": ":\\d+: [a-z-]+ — ",
+      "guidance": "The site is generated: fix structural problems in the app repo (tool/help/site_pages.py, export_rules.py or the source text), then re-export. Close every non-void element, keep ids unique, give each <img> an alt."
     },
     {
-      "id": "site-links", "title": "Internal links, assets and fragments", "kind": "architecture",
-      "tier": "turn", "paths": ["**/*.html", ".github/workflows/pages.yml"],
+      "id": "site-links",
+      "title": "Internal links, assets and fragments",
+      "kind": "architecture",
+      "tier": "turn",
+      "paths": [
+        "**/*.html",
+        ".github/workflows/pages.yml"
+      ],
       "command": "{python} {harness}/tools/site_check.py links",
       "on_edit": "{python} {harness}/tools/site_check.py links {file}",
-      "rule_pattern": ":\\d+: ([a-z-]+) — ", "show_regex": ":\\d+: [a-z-]+ — ",
-      "guidance": "Use relative links between pages (../support/), ending directory links with '/'. The site lives under /lexipolis-support/ on GitHub Pages, so a root-relative '/x' link breaks there."
+      "rule_pattern": ":\\d+: ([a-z-]+) — ",
+      "show_regex": ":\\d+: [a-z-]+ — ",
+      "guidance": "Links are generated relative to each page; the site lives under /lexipolis-support/ on GitHub Pages, so a root-relative \"/x\" link breaks there. Fix the generator or source in the app repo, then re-export."
     },
     {
-      "id": "site-deploy", "title": "Every site file is published", "kind": "architecture",
+      "id": "site-deploy",
+      "title": "Every site file is published",
+      "kind": "architecture",
       "tier": "turn",
       "command": "{python} {harness}/tools/site_check.py deploy",
-      "rule_pattern": ":\\d+: ([a-z-]+) — ", "show_regex": ":\\d+: [a-z-]+ — ",
-      "guidance": "The Pages workflow publishes only what its `cp -R … _site/` line lists. New top-level pages or assets need an entry there; support/ and privacy/ must keep existing."
+      "rule_pattern": ":\\d+: ([a-z-]+) — ",
+      "show_regex": ":\\d+: [a-z-]+ — ",
+      "guidance": "The Pages workflow publishes only what its `cp -R … _site/` line lists. Every top-level entry of the export needs an entry there; /, support/, privacy/ and terms/ must keep existing."
     },
     {
-      "id": "site-privacy", "title": "No trackers or third-party resources", "kind": "security",
-      "tier": "turn", "paths": ["**/*.html", "**/*.css", "**/*.js"],
+      "id": "site-privacy",
+      "title": "No trackers or third-party resources",
+      "kind": "security",
+      "tier": "turn",
+      "paths": [
+        "**/*.html",
+        "**/*.css",
+        "**/*.js"
+      ],
       "command": "{python} {harness}/tools/site_check.py privacy",
       "on_edit": "{python} {harness}/tools/site_check.py privacy {file}",
-      "rule_pattern": ":\\d+: ([a-z-]+) — ", "show_regex": ":\\d+: [a-z-]+ — ",
+      "rule_pattern": ":\\d+: ([a-z-]+) — ",
+      "show_regex": ":\\d+: [a-z-]+ — ",
       "guidance": "Everything the pages load comes from this repo; no analytics, CDNs, web fonts, embeds, storage or network calls. The privacy policy and store listings depend on that."
     },
     {
-      "id": "serbian-ekavian", "title": "Serbian text is ekavian", "kind": "maintainability",
-      "tier": "turn", "paths": ["**/*.html"],
-      "command": "{python} {harness}/tools/site_check.py dialect",
-      "on_edit": "{python} {harness}/tools/site_check.py dialect {file}",
-      "rule_pattern": ":\\d+: ([a-z-]+) — ", "show_regex": ":\\d+: [a-z-]+ — ",
-      "guidance": "Write the Serbian parts in ekavian Latin script. If a flagged word is correct (a proper name, a quote), keep it and say so in your answer — do not edit the checker."
+      "id": "site-sync",
+      "title": "Site equals a fresh export of the app repo (committed HEAD)",
+      "kind": "behaviour",
+      "tier": "turn",
+      "paths": [
+        "**/*.html",
+        "style.css",
+        "site.js",
+        "assets/**",
+        "rules/**"
+      ],
+      "command": "{python} {harness}/tools/site_sync.py",
+      "error_exit_codes": [
+        3
+      ],
+      "timeout": 90,
+      "rule_pattern": ":\\d+: ([a-z-]+) — ",
+      "show_regex": ":\\d+: [a-z-]+ — |could not check",
+      "guidance": "Do not hand-edit generated files. Change the source in the Lexipolis app repo (tool/help/site/, assets/help/rules/, ARB labels), commit it there, export with python3 tool/help/export_rules.py --output <dir>, and replace the site files here with the output."
     },
     {
-      "id": "bilingual-parity", "title": "Both languages changed together", "kind": "behaviour",
-      "tier": "turn", "severity": "warn", "paths": ["**/*.html"],
-      "command": "{python} {harness}/tools/site_check.py parity",
-      "ok_exit_codes": [0], "warn_exit_codes": [2], "error_exit_codes": [3],
-      "rule_pattern": ":\\d+: ([a-z-]+) — ", "show_regex": ":\\d+: [a-z-]+ — ",
-      "guidance": "Hand-written pages carry the same content in Serbian and English. Mirror the change in the other language, or say in your answer why only one changed."
+      "id": "suppressions",
+      "title": "New suppressions",
+      "kind": "maintainability",
+      "tier": "turn",
+      "builtin": "suppressions"
     },
     {
-      "id": "policy-date", "title": "Privacy/terms effective dates", "kind": "behaviour",
-      "tier": "turn", "paths": ["privacy/index.html", "terms/index.html"],
-      "command": "{python} {harness}/tools/site_check.py policy",
-      "ok_exit_codes": [0], "warn_exit_codes": [2], "error_exit_codes": [3],
-      "rule_pattern": ":\\d+: ([a-z-]+) — ", "show_regex": ":\\d+: [a-z-]+ — ",
-      "guidance": "Both language versions state the same effective date; a substantive policy change gets a new date in both."
+      "id": "protected-config",
+      "title": "Generated site, workflow or harness changed",
+      "kind": "maintainability",
+      "tier": "turn",
+      "builtin": "protected",
+      "severity": "warn"
     },
     {
-      "id": "rules-sync", "title": "Generated rules equal a fresh app export", "kind": "behaviour",
-      "tier": "turn", "paths": ["rules/**", "404.html"],
-      "command": "{python} {harness}/tools/rules_sync.py",
-      "error_exit_codes": [3], "timeout": 60,
-      "rule_pattern": ":\\d+: ([a-z-]+) — ", "show_regex": ":\\d+: [a-z-]+ — |could not check",
-      "guidance": "Do not hand-edit rules/ or 404.html. Change assets/help/rules/*.json in the Lexipolis app repo, export there, and copy the output over."
-    },
-    {
-      "id": "suppressions", "title": "New suppressions", "kind": "maintainability",
-      "tier": "turn", "builtin": "suppressions"
-    },
-    {
-      "id": "protected-config", "title": "Generated files, workflow or harness changed", "kind": "maintainability",
-      "tier": "turn", "builtin": "protected", "severity": "warn"
-    },
-    {
-      "id": "secrets", "title": "Secrets in staged changes (gitleaks)", "kind": "security",
+      "id": "secrets",
+      "title": "Secrets in staged changes (gitleaks)",
+      "kind": "security",
       "tier": "commit",
       "command": "gitleaks git --staged --no-banner --redact -v --log-level warn .",
-      "show_regex": "^(RuleID|File|Line):|leaks found", "rule_pattern": "^RuleID:\\s+(\\S+)",
+      "show_regex": "^(RuleID|File|Line):|leaks found",
+      "rule_pattern": "^RuleID:\\s+(\\S+)",
       "guidance": "Unstage the file and remove the secret; if it was ever committed or pushed, tell the user it must be rotated. Never add the finding to an allowlist yourself."
     }
   ]

@@ -1,6 +1,6 @@
 ---
 name: harness-review
-description: Inferential review of the current change to the Lexipolis support site by a fresh-context reviewer — intent fit, accuracy against the app, both languages saying the same thing, ekavian Serbian, privacy promises. Use before pushing, after a larger content change, or periodically on a page to catch drift.
+description: Inferential review of the current change to the Lexipolis support site by a fresh-context reviewer — intent fit, accuracy against the app, the 11 languages saying the same thing, ekavian Serbian, privacy promises. Use before pushing, after a larger content change, or periodically on a page to catch drift.
 argument-hint: "[diff (default) | page <path>]"
 ---
 
@@ -25,17 +25,17 @@ Use the Agent tool (general-purpose type, or whatever reviewer type exists in th
 list; do not assume one). Give it the material and these criteria, and ask for findings only:
 
 PROJECT CRITERIA:
-- Accuracy: every statement about the app (buttons, screen names, limits, versions, platforms,
-  languages, what data leaves the device) matches the app and the generated rules; no feature the app lacks.
-- Bilingual parity: the Serbian text and the English section say the same thing — same facts,
-  numbers, steps and caveats; neither has extra or missing content.
-- Serbian is ekavian Latin script, natural and consistent with the rest of the site (quotes „…“,
-  UI labels in quotes as the app shows them).
-- Privacy and terms: no new promise the app cannot keep; ML Kit/SDK disclosure, WebSocket-without-TLS
-  statement and the effective date stay correct; both languages carry the same date.
-- Structure: hand-written pages keep the shared header nav and footer; `support/` and `privacy/` stay
-  at their store-listing URLs; generated `rules/**` and `404.html` are not edited by hand.
-- Plain HTML/CSS, no trackers, no external resources, readable on a 390 px phone screen.
+- The site is generated from the Lexipolis app repo (`tool/help/site/<locale>.json`, `tool/help/site/legal/*.html`,
+  `assets/help/rules/<locale>.json`, `tool/help/site_pages.py`): review the sources there, not only the HTML.
+- Accuracy: every statement about the app (buttons, screen names, limits, versions, platforms, languages,
+  what data leaves the device) matches the app as committed; no feature the app lacks or has not released.
+- Languages: all 11 versions of home and support say the same thing — same facts, numbers, steps and
+  caveats; each reads naturally in its language (sr-Latn ekavian; hr, bs, cnr ijekavian; quotes per language).
+- Privacy and terms (sr-Latn and en only): no new promise the app cannot keep; ML Kit/SDK disclosure,
+  WebSocket-without-TLS statement and the effective date stay correct and equal in both languages.
+- Structure: `/`, `/support/`, `/privacy/`, `/terms/`, `/rules/` keep working (stores and the app link to
+  them); the language picker offers every language a page exists in.
+- Plain HTML/CSS, no trackers, no external resources, readable on a 390 px phone screen, light and dark.
 
 GENERAL CRITERIA:
 1. Intent: does the change do what was asked — no more, no less? Any misread requirement?

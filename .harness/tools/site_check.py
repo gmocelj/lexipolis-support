@@ -1,26 +1,21 @@
 #!/usr/bin/env python3
-"""Static checks for the Lexipolis support site (stdlib only, Python 3.9+).
+"""Static checks for the generated Lexipolis website (stdlib only, Python 3.9+).
 
 Usage: site_check.py <check> [file ...]
 Checks:
-  html     well-formed HTML5, duplicate ids/attributes, img alt, required head
-           elements, bilingual structure of hand-written pages
-  links    internal links, assets and #fragments resolve (incl. absolute URLs
-           of this site and /lexipolis-support/ root-relative paths)
-  deploy   every site file is copied by .github/workflows/pages.yml; the
-           store-listing pages exist
-  privacy  no external scripts/styles/fonts/images/iframes, no trackers,
-           no storage/network APIs in scripts
-  dialect  Serbian text in hand-written pages is ekavian (no ijekavian or
-           Croatian-only forms)
-  parity   a change to one language of a hand-written page also changes the
-           other (vs HEAD)                                     [exit 2 = warn]
-  policy   privacy/terms: Serbian and English effective dates agree (exit 1);
-           content changed but the date did not            [exit 2 = warn]
+  html     well-formed HTML5, duplicate ids/attributes, img alt, required head elements
+  links    internal links, assets and #fragments resolve (incl. absolute URLs of this
+           site and /lexipolis-support/ root-relative paths)
+  deploy   every site file is copied by .github/workflows/pages.yml; the pages linked
+           from the stores and the app exist
+  privacy  no external scripts/styles/fonts/images/iframes, no trackers, no storage or
+           network APIs in scripts
 
-Without files, a check covers every site file (tracked and untracked).
+The content checks (descriptions, ekavian Serbian, legal effective dates, app labels)
+run in the app repo's exporter, next to the sources. Without files, a check covers
+every site file (tracked and untracked).
 Output: `path:line: rule — message` lines, then one summary line.
-Exit 0 clean, 1 findings, 2 warnings only, 3 could not check.
+Exit 0 clean, 1 findings, 3 could not check.
 """
 
 from __future__ import annotations
@@ -38,9 +33,8 @@ ROOT = Path(os.environ.get("HARNESS_ROOT") or Path(__file__).resolve().parents[2
 SITE_URL = "https://gmocelj.github.io/lexipolis-support/"
 BASE_PATH = "/lexipolis-support/"
 WORKFLOW = ".github/workflows/pages.yml"
-STORE_PAGES = ["index.html", "support/index.html", "privacy/index.html"]
-POLICY_PAGES = ["privacy/index.html", "terms/index.html"]
-NON_SITE = (".github/", ".harness/", ".claude/", "README.md", "CLAUDE.md", "AGENTS.md",
+STORE_PAGES = ["index.html", "support/index.html", "privacy/index.html", "terms/index.html"]
+NON_SITE = (".github/", ".harness/", ".claude/", ".playwright-mcp/", "README.md", "CLAUDE.md", "AGENTS.md",
             ".gitignore", ".gitattributes")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
         "param", "source", "track", "wbr"}
@@ -60,22 +54,6 @@ SCRIPT_APIS = re.compile(
     r"\b(?:fetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|"
     r"document\.cookie|new\s+WebSocket|new\s+Image\s*\()")
 CSS_EXTERNAL = re.compile(r"(?:url\(\s*['\"]?|@import\s+['\"])\s*(?:https?:)?//", re.I)
-# Ijekavian / Croatian-only stems; the site's Serbian is ekavian (pre, vreme, provera, uvek).
-IJEKAVIAN = re.compile(
-    r"\b(?:prije|poslije|uvijek|vrijem\w*|mjest\w*|mjesec\w*|"
-    r"rijek\w*|rije[čc]\w*|rje[čc]\w*|provjer\w*|lijep\w*|cijel\w*|cjel\w*|cijen\w*|"
-    r"cjen\w*|ocjen\w*|bijel\w*|svijet\w*|snijeg\w*|mlijek\w*|djec\w*|dijete|djete\w*|"
-    r"vidje\w*|htje\w*|željet\w*|razumje\w*|sje[tv]\w*|primjer\w*|mjer\w*|smjer\w*|"
-    r"promijen\w*|izmijen\w*|mijenj\w*|zamjen\w*|vrijed\w*|vjer\w*|vje[žs]\w*|pjes\w*|"
-    r"sljede\w*|slijed\w*|nedjelj\w*|obavijest\w*|bilješk\w*|tjed\w*|tisuć\w*|dio|"
-    r"zrakoplov\w*|glazb\w*|sveučiliš\w*|sjever\w*|bijes\w*|cvijet\w*|zvijezd\w*|"
-    r"dje[lt]\w*|odje\w*|uspje\w*|vijest\w*|pobje\w*|prijevod\w*)\b",
-    re.I)
-EN_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
-             "september", "october", "november", "december"]
-SR_MONTHS = ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "avgusta",
-             "septembra", "oktobra", "novembra", "decembra"]
-
 Finding = Tuple[str, int, str, str]  # path, line, rule, message
 
 
@@ -98,14 +76,6 @@ def site_files() -> List[str]:
     else:
         files = [f for f in out.splitlines() if f]
     return sorted(f for f in files if not f.startswith(NON_SITE) and (ROOT / f).is_file())
-
-
-def is_generated(path: str) -> bool:
-    return path.startswith("rules/") or path == "404.html"
-
-
-def is_handwritten_page(path: str) -> bool:
-    return path.endswith(".html") and not is_generated(path)
 
 
 class Page(HTMLParser):
@@ -247,40 +217,6 @@ def check_html(files: List[str]) -> List[Finding]:
                 out.append((f, 1, f"head-{need}", msg))
         if not page.title.strip():
             out.append((f, 1, "head-title", "<title> is missing or empty"))
-        if is_handwritten_page(f):
-            if page.html_lang != "sr-Latn":
-                out.append((f, 1, "page-language",
-                            f'hand-written pages are Serbian (Latin) first: <html lang="sr-Latn">, found {page.html_lang!r}'))
-            if len(page.en_sections) != 1:
-                out.append((f, page.en_sections[1] if len(page.en_sections) > 1 else 1, "bilingual-page",
-                            f'expected exactly one <section class="lang" lang="en">, found {len(page.en_sections)}'))
-            out += check_page_metadata(f, page)
-    return out
-
-
-def check_page_metadata(f: str, page: "Page") -> List[Finding]:
-    """Search and social metadata every hand-written page carries."""
-    out: List[Finding] = []
-    url = SITE_URL + (f[:-len("index.html")] if f.endswith("index.html") else f)
-    description = page.metas.get("description", (1, ""))
-    if not 120 <= len(description[1].strip()) <= 155:
-        out.append((f, description[0], "meta-description",
-                    f"description is {len(description[1].strip())} characters; write 120–155"))
-    if not page.canonical:
-        out.append((f, 1, "canonical", f'<link rel="canonical" href="{url}"> is missing'))
-    elif page.canonical[1] != url:
-        out.append((f, page.canonical[0], "canonical", f"canonical is '{page.canonical[1]}', expected '{url}'"))
-    for key in ("og:type", "og:site_name", "og:title", "og:description", "og:url", "og:image",
-                "og:image:alt", "twitter:card"):
-        if not page.metas.get(key, (0, ""))[1].strip():
-            kind = "name" if key.startswith("twitter") else "property"
-            out.append((f, 1, "social-meta", f'<meta {kind}="{key}"> is missing or empty'))
-    og_url = page.metas.get("og:url")
-    if og_url and og_url[1] and og_url[1] != url:
-        out.append((f, og_url[0], "social-meta", f"og:url is '{og_url[1]}', expected '{url}'"))
-    og_image = page.metas.get("og:image")
-    if og_image and og_image[1] and not og_image[1].startswith("https://"):
-        out.append((f, og_image[0], "social-meta", "og:image must be an absolute https URL or no preview renders"))
     return out
 
 
@@ -398,131 +334,24 @@ def check_privacy(files: List[str]) -> List[Finding]:
     return out
 
 
-def check_dialect(files: List[str]) -> List[Finding]:
-    out: List[Finding] = []
-    for f in (x for x in files if is_handwritten_page(x)):
-        for line, lang, text in parse(f).text:
-            if not lang.startswith("sr"):
-                continue
-            for off, tline in enumerate(text.split("\n")):
-                for m in IJEKAVIAN.finditer(tline):
-                    out.append((f, line + off, "ijekavian",
-                                f"'{m.group(0)}' is ijekavian or Croatian-only; the Serbian text is ekavian"))
-    return out
-
-
-def changed_lines(path: str) -> Optional[Set[int]]:
-    """New-side line numbers changed vs HEAD (staged + unstaged); None when untracked/no git."""
-    if git(["ls-files", "--error-unmatch", path]) is None:
-        return None
-    diff = git(["diff", "HEAD", "-U0", "--no-color", "--no-ext-diff", "--", path]) or ""
-    lines: Set[int] = set()
-    for m in re.finditer(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", diff, re.M):
-        start, count = int(m.group(1)), int(m.group(2) or "1")
-        lines.update(range(start, start + count) if count else [start])
-    return lines
-
-
-def regions(path: str) -> Tuple[Set[int], Set[int]]:
-    """(Serbian lines, English lines) inside <main> of a hand-written page."""
-    lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
-    sr: Set[int] = set()
-    en: Set[int] = set()
-    in_main = in_en = False
-    for no, line in enumerate(lines, 1):
-        if "<main" in line:
-            in_main = True
-        if in_main and re.search(r'<section[^>]*lang="en"', line):
-            in_en = True
-        if in_main:
-            (en if in_en else sr).add(no)
-        if in_en and "</section>" in line:
-            in_en = False
-        if "</main>" in line:
-            in_main = False
-    return sr, en
-
-
-def check_parity(files: List[str]) -> List[Finding]:
-    out: List[Finding] = []
-    for f in (x for x in files if is_handwritten_page(x)):
-        changed = changed_lines(f)
-        if not changed:
-            continue
-        sr, en = regions(f)
-        in_sr, in_en = sorted(changed & sr), sorted(changed & en)
-        if in_sr and not in_en:
-            out.append((f, in_sr[0], "one-language-change",
-                        "the Serbian text changed but the English section did not"))
-        elif in_en and not in_sr:
-            out.append((f, in_en[0], "one-language-change",
-                        "the English section changed but the Serbian text did not"))
-    return out
-
-
-def effective_dates(path: str) -> Tuple[Optional[Tuple[int, str]], Optional[Tuple[int, str]]]:
-    sr = en = None
-    for no, line in enumerate((ROOT / path).read_text(encoding="utf-8").splitlines(), 1):
-        m = re.search(r"Važi od (\d{1,2})\. (\w+) (\d{4})", line)
-        if m and m.group(2).lower() in SR_MONTHS:
-            sr = (no, f"{m.group(3)}-{SR_MONTHS.index(m.group(2).lower()) + 1:02d}-{int(m.group(1)):02d}")
-        # "Effective 8 November 2026" or "Effective November 5, 2026"
-        m = re.search(r"Effective (?:(\d{1,2}) ([A-Za-z]+)|([A-Za-z]+) (\d{1,2}),) (\d{4})", line)
-        if m:
-            day, month = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
-            if month.lower() in EN_MONTHS:
-                en = (no, f"{m.group(5)}-{EN_MONTHS.index(month.lower()) + 1:02d}-{int(day):02d}")
-    return sr, en
-
-
-def check_policy(files: List[str]) -> Tuple[List[Finding], List[Finding]]:
-    errors: List[Finding] = []
-    warnings: List[Finding] = []
-    for f in (x for x in files if x in POLICY_PAGES):
-        sr, en = effective_dates(f)
-        if not sr or not en:
-            errors.append((f, 1, "effective-date",
-                           "needs both 'Važi od D. mesec YYYY.' and 'Effective D Month YYYY.'"))
-            continue
-        if sr[1] != en[1]:
-            errors.append((f, en[0], "effective-date",
-                           f"Serbian date {sr[1]} (line {sr[0]}) and English date {en[1]} differ"))
-        # Only the visible policy text counts; <head> metadata edits need no new date.
-        sr_lines, en_lines = regions(f)
-        changed = (changed_lines(f) or set()) & (sr_lines | en_lines)
-        if changed and not ({sr[0], en[0]} & changed):
-            warnings.append((f, sr[0], "date-not-updated",
-                             "the policy text changed but its effective date did not"))
-    return errors, warnings
-
-
 def main(argv: List[str]) -> int:
-    checks = {"html", "links", "deploy", "privacy", "dialect", "parity", "policy"}
+    checks = {"html": check_html, "links": check_links, "deploy": check_deploy, "privacy": check_privacy}
     if not argv or argv[0] not in checks:
         print(__doc__, file=sys.stderr)
         return 3
     check, args = argv[0], argv[1:]
     files = [rel(ROOT / a) if not Path(a).is_absolute() else rel(Path(a)) for a in args] or site_files()
     files = [f for f in files if (ROOT / f).is_file() and not f.startswith(NON_SITE)]
-    warnings: List[Finding] = []
     try:
-        if check == "policy":
-            findings, warnings = check_policy(files)
-        else:
-            findings = {"html": check_html, "links": check_links, "deploy": check_deploy,
-                        "privacy": check_privacy, "dialect": check_dialect,
-                        "parity": check_parity}[check](files)
-        if check == "parity":
-            findings, warnings = [], findings
+        findings = checks[check](files)
     except (OSError, LookupError, UnicodeDecodeError) as exc:
         print(f"site_check {check}: could not check — {exc}")
         return 3
-    for path, line, rule, msg in findings + warnings:
+    for path, line, rule, msg in findings:
         print(f"{path}:{line}: {rule} — {msg}")
-    total = len(findings) + len(warnings)
-    print(f"site_check {check}: {total} finding(s) in {len({f[0] for f in findings + warnings})} file(s), "
+    print(f"site_check {check}: {len(findings)} finding(s) in {len({f[0] for f in findings})} file(s), "
           f"{len(files)} file(s) checked")
-    return 1 if findings else (2 if warnings else 0)
+    return 1 if findings else 0
 
 
 if __name__ == "__main__":
