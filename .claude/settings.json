@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "timeout": 10,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.harness/hooks/guard.py\"" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "timeout": 60,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.harness/hooks/post_edit.py\"" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "timeout": 300,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.harness/hooks/stop.py\"" }
+        ]
+      }
+    ]
+  }
+}

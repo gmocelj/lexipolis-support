@@ -1,0 +1,54 @@
+---
+name: harness-review
+description: Inferential review of the current change to the Lexipolis support site by a fresh-context reviewer — intent fit, accuracy against the app, both languages saying the same thing, ekavian Serbian, privacy promises. Use before pushing, after a larger content change, or periodically on a page to catch drift.
+argument-hint: "[diff (default) | page <path>]"
+---
+
+# Inferential review (LLM-as-judge sensor)
+
+Computational sensors (`/harness-check`) run first; this review covers what they cannot see.
+It is slower and non-deterministic: treat findings as leads to verify, not verdicts.
+
+## 1. Gather the material
+
+- Mode `diff` (default): `git diff HEAD` plus untracked files (`git ls-files --others --exclude-standard`);
+  the task from the conversation.
+- Mode `page <path>`: that page, plus the pages that link to it.
+- Run `python3 .harness/sensors.py run` first; include its report so the reviewer does not repeat it.
+- If the change describes app behaviour and the Lexipolis app repo is available (`../Lexipolis` or
+  `$LEXIPOLIS_APP_DIR`), point the reviewer at the relevant app source or `assets/help/rules/en.json`
+  so claims can be checked against it.
+
+## 2. Dispatch a reviewer with fresh context
+
+Use the Agent tool (general-purpose type, or whatever reviewer type exists in this session — check the
+list; do not assume one). Give it the material and these criteria, and ask for findings only:
+
+PROJECT CRITERIA:
+- Accuracy: every statement about the app (buttons, screen names, limits, versions, platforms,
+  languages, what data leaves the device) matches the app and the generated rules; no feature the app lacks.
+- Bilingual parity: the Serbian text and the English section say the same thing — same facts,
+  numbers, steps and caveats; neither has extra or missing content.
+- Serbian is ekavian Latin script, natural and consistent with the rest of the site (quotes „…“,
+  UI labels in quotes as the app shows them).
+- Privacy and terms: no new promise the app cannot keep; ML Kit/SDK disclosure, WebSocket-without-TLS
+  statement and the effective date stay correct; both languages carry the same date.
+- Structure: hand-written pages keep the shared header nav and footer; `support/` and `privacy/` stay
+  at their store-listing URLs; generated `rules/**` and `404.html` are not edited by hand.
+- Plain HTML/CSS, no trackers, no external resources, readable on a 390 px phone screen.
+
+GENERAL CRITERIA:
+1. Intent: does the change do what was asked — no more, no less? Any misread requirement?
+2. Consistency: the same fact stated differently on two pages (support vs home vs rules).
+3. Over-engineering: markup, styles or scripts the page does not need.
+
+Output format per finding: `path:line — [category] [high|medium|low confidence] finding — suggested fix`.
+Say "no findings" for a category rather than inventing one.
+
+## 3. Use the result
+
+- Verify each finding yourself against the files before acting; drop the ones that do not hold.
+- For high-stakes changes (privacy policy, terms) run the review a second time and merge.
+- Fix confirmed issues, then re-run `/harness-check`.
+- Recurring findings are harness gaps: propose a computational check in `.harness/tools/site_check.py`
+  or a line in CLAUDE.md so the same issue is caught earlier next time.

@@ -1,0 +1,4 @@
+# Quality harness runtime state (history, logs, fingerprints)
+.harness/state/
+# Playwright MCP screenshots and logs
+.playwright-mcp/
