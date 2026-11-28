@@ -2,16 +2,16 @@
   "schemaVersion": 1,
   "rulesVersion": "1.5",
   "sources": {
-    "assets/help/rules/bs.json": "4001bdfb571795a105c75e4faaf21a751285b4743f755f32b6a834a92e8c4dec",
-    "assets/help/rules/cnr.json": "a241717f352d03353c44a8a04ce3c438384fe3367de44f96b53f89652815fc37",
-    "assets/help/rules/de.json": "ddf7fbeda03feb27f55b65f8472eedf99c3002e1a928dedb55116fb559072bc4",
-    "assets/help/rules/en.json": "192cbc2f897b850a694a3fa8cfd5f38e01a7cd12c7a7775ff6e6e70ebc35d183",
-    "assets/help/rules/es.json": "3c32aaebfeb1b1aaf841085fc70847d175676f1a7017a588a097c2a0e7b646a8",
-    "assets/help/rules/hr.json": "84d4b24f8ae7798cd2194239c4c445ce35e346d0d5d40bcc7249f2b738716efd",
-    "assets/help/rules/mk.json": "f45226ab18d07edc5fde273b761972a71237df262a21e9a1e44c28d6f567edea",
-    "assets/help/rules/ru.json": "39123e89a41b4e3445006509014f3465f4c808fd9cf1fd4c5d41028f17c7b1a4",
-    "assets/help/rules/sl.json": "79a195b103405b34cd9f6df0e713de5aa1ccb2cfe272fb0cea947b9a0b9cb428",
-    "assets/help/rules/sr-Cyrl.json": "d7c4acbc809fb713c24794a0ca0c62abe29cd3aea877e9234419cf0dd2dee265",
-    "assets/help/rules/sr-Latn.json": "34dc327408ea16c80d5f02cfbc07c5660dd83bea5eae679b96c3c871663d52f8"
+    "assets/help/rules/bs.json": "c144174bb601175307e545dd20c12193526ac19caf66de4833c0182bb044e92f",
+    "assets/help/rules/cnr.json": "c0445d677d9e233f15a98944a203d53bba6f50437c5ab0bed255c679946a9463",
+    "assets/help/rules/de.json": "5091fa497e89b4a0d0ac36ec2ef9deae82b5ae48a7594f8fcddddd8466447fa0",
+    "assets/help/rules/en.json": "6e225d1ac9686bf577845fd68ee48797f811502abdd1c1f7a23a1e96db9e3f6b",
+    "assets/help/rules/es.json": "84ade52793fc72756e77d4e6e4724a1fb31d42efd07a5bb188a84fc728bff5aa",
+    "assets/help/rules/hr.json": "57a838db52336346f4b9329bfc2f145e4f0a7aeee495863db4f10f374ca3d92b",
+    "assets/help/rules/mk.json": "c5c8cfad03f091fcca94c713f33c16ddc5656b079b098eae443fd48154bf44b6",
+    "assets/help/rules/ru.json": "e9f6c014ed7ace582440ba78776ff884efdf66cf80c64db06f66c5dce3a8d6bb",
+    "assets/help/rules/sl.json": "cc62a3c723a7bd3e0a447c46283c35336e39c24822d18ba8e278c315eb89d94e",
+    "assets/help/rules/sr-Cyrl.json": "b2da24fffbdd415955d2c566f252ec7a73256ac2aed9427355331bfa7b72d92c",
+    "assets/help/rules/sr-Latn.json": "07d6b5225ced31207b267e36d012d609282db5183069a41710bdbe3da52994e4"
   }
 }
