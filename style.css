@@ -1,145 +1,83 @@
-/* Lexipolis support site. Colours follow the app's Material 3 theme (seed #2E6E4E)
-   and its brand tile (cream, green, gold). System fonts only: nothing loads from elsewhere. */
-:root {
-  color-scheme: light dark;
-  --primary: #376a4f;
-  --on-primary: #ffffff;
-  --primary-container: #b9f0cf;
-  --on-primary-container: #002113;
-  --surface: #f6fbf4;
-  --surface-low: #f0f5ee;
-  --surface-container: #eaefe9;
-  --surface-high: #ffffff;
-  --on-surface: #171d19;
-  --on-surface-variant: #404943;
-  --outline: #707972;
-  --outline-variant: #c0c9c1;
-  --cream: #faf6ec;
-  --brand: #2e6e4e;
-  --gold: #e8b53b;
-  --radius: 1.5rem;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(23 29 25 / 0.06);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary: #9ed4b4;
-    --on-primary: #003823;
-    --primary-container: #1e5138;
-    --on-primary-container: #b9f0cf;
-    --surface: #0f1511;
-    --surface-low: #171d19;
-    --surface-container: #1b211d;
-    --surface-high: #222b25;
-    --on-surface: #dee4de;
-    --on-surface-variant: #c0c9c1;
-    --outline: #8a938b;
-    --outline-variant: #404943;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-  }
-}
+/* Lexipolis website. Colours follow the app's Material 3 theme (seed #2E6E4E) and its brand tile
+   (cream, green, gold). System fonts only: nothing loads from another origin. */
+:root{color-scheme:light dark;--primary:#376a4f;--on-primary:#fff;--primary-container:#b9f0cf;--on-primary-container:#002113;--surface:#f6fbf4;--surface-low:#f0f5ee;--surface-container:#eaefe9;--surface-high:#fff;--on-surface:#171d19;--on-surface-variant:#404943;--outline:#707972;--outline-variant:#c0c9c1;--cream:#faf6ec;--brand:#2e6e4e;--gold:#e8b53b;--radius:1.5rem;--shadow:0 1px 2px rgb(0 0 0/.06),0 4px 16px rgb(23 29 25/.06)}
+@media(prefers-color-scheme:dark){:root{--primary:#9ed4b4;--on-primary:#003823;--primary-container:#1e5138;--on-primary-container:#b9f0cf;--surface:#0f1511;--surface-low:#171d19;--surface-container:#1b211d;--surface-high:#222b25;--on-surface:#dee4de;--on-surface-variant:#c0c9c1;--outline:#8a938b;--outline-variant:#404943;--shadow:0 1px 2px rgb(0 0 0/.3)}.symbol{filter:invert(1)}}
+*{box-sizing:border-box}html{scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
+body{margin:0;font:1.0625rem/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--on-surface);background:var(--surface)}
+.wrap{max-width:60rem;margin:0 auto;padding-inline:1.25rem}
+a{color:var(--primary);text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--primary);outline-offset:3px;border-radius:.5rem}
+h1,h2,h3{line-height:1.25;letter-spacing:-.01em}h2{font-size:1.5rem;margin:2.5rem 0 .75rem}h3{font-size:1.125rem;margin:1.75rem 0 .35rem}
+p,li,dd{overflow-wrap:anywhere}
+button,summary{font:inherit;cursor:pointer}button,a,summary{touch-action:manipulation}
 
-* { box-sizing: border-box; }
-html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  font: 1.0625rem/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: var(--on-surface);
-  background: var(--surface);
-}
-.wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
-a { color: var(--primary); text-underline-offset: 0.2em; }
-a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 0.5rem; }
-h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; }
-h2 { font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
-h3 { font-size: 1.125rem; margin: 1.75rem 0 0.35rem; }
-p, li { overflow-wrap: anywhere; }
+/* Header: brand tile like the app icon, language picker, navigation pills. */
+.site-header{padding-top:1rem}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem}
+.brand{display:inline-flex;align-items:center;gap:.6rem;margin-right:auto;font-weight:700;font-size:1.2rem;color:var(--on-surface);text-decoration:none}
+.brand-tile{position:relative;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.65rem;background:var(--cream);color:var(--brand);font-weight:800;font-size:1.35rem;box-shadow:inset 0 0 0 1px rgb(46 110 78/.15)}
+.brand-tile::after{content:"";position:absolute;top:.3rem;right:.3rem;width:.45rem;height:.45rem;border-radius:50%;background:var(--gold)}
+.languages{position:relative}
+.languages summary{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .9rem;border:1px solid var(--outline-variant);border-radius:999px;color:var(--on-surface-variant);font-size:.95rem;list-style:none}
+.languages summary::-webkit-details-marker{display:none}
+.languages summary::after{content:"▾";font-size:.8rem}
+.languages[open] summary{background:var(--primary-container);color:var(--on-primary-container);border-color:transparent}
+.languages nav{position:absolute;right:0;top:calc(100% + .4rem);z-index:10;display:grid;gap:.1rem;width:max-content;max-width:calc(100vw - 2.5rem);max-height:70vh;overflow:auto;padding:.4rem;background:var(--surface-high);border:1px solid var(--outline-variant);border-radius:1rem;box-shadow:var(--shadow)}
+.languages nav a{padding:.45rem .8rem;border-radius:.6rem;color:var(--on-surface);text-decoration:none}
+.languages nav a:hover{background:var(--surface-container)}
+.languages nav a[aria-current]{background:var(--primary-container);color:var(--on-primary-container);font-weight:600}
+.nav{order:3;flex-basis:100%;display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:0 -1.25rem;padding:.2rem 1.25rem}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;padding:.5rem .95rem;border-radius:999px;font-size:.95rem;white-space:nowrap;color:var(--on-surface-variant);text-decoration:none;border:1px solid var(--outline-variant)}
+.nav a:hover{background:var(--surface-container)}
+.nav a[aria-current="page"]{background:var(--primary-container);color:var(--on-primary-container);border-color:transparent;font-weight:600}
+@media(min-width:56rem){.brand{margin-right:0}.nav{order:0;flex-basis:auto;margin:0 0 0 auto;padding:0}}
 
-/* Header: brand tile like the app icon, navigation as pills. */
-.site-header { padding-top: 1rem; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
-.brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.2rem; color: var(--on-surface); text-decoration: none; }
-.brand-tile {
-  position: relative; display: grid; place-items: center;
-  width: 2.4rem; height: 2.4rem; border-radius: 0.65rem;
-  background: var(--cream); color: var(--brand); font-weight: 800; font-size: 1.35rem;
-  box-shadow: inset 0 0 0 1px rgb(46 110 78 / 0.15);
-}
-.brand-tile::after {
-  content: ""; position: absolute; top: 0.3rem; right: 0.3rem;
-  width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--gold);
-}
-.nav { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1.25rem; padding: 0.2rem 1.25rem; }
-.nav::-webkit-scrollbar { display: none; }
-.nav a {
-  flex: none; padding: 0.5rem 0.95rem; border-radius: 999px; font-size: 0.95rem; white-space: nowrap;
-  color: var(--on-surface-variant); text-decoration: none; border: 1px solid var(--outline-variant);
-}
-.nav a:hover { background: var(--surface-container); }
-.nav a[aria-current="page"] { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; font-weight: 600; }
-@media (min-width: 52rem) { .nav { margin: 0; padding: 0; } }
+.page-title{padding-block:2.5rem .5rem}.page-title h1{margin:0;font-size:clamp(2rem,6vw,2.75rem)}
+.page-title .lede{margin:.4rem 0 0;color:var(--on-surface-variant);font-size:1.15rem}
+main{padding-block:.5rem 3rem}
+.muted{color:var(--on-surface-variant);font-size:.95rem}
+main h3{padding-left:.85rem;border-left:3px solid var(--primary)}
+main ul{padding-left:1.25rem}main li{margin:.3rem 0}
 
-.page-title { padding-block: 2.5rem 0.5rem; }
-.page-title h1 { margin: 0; font-size: clamp(2rem, 6vw, 2.75rem); }
-.eyebrow { margin: 0 0 0.25rem; color: var(--primary); font-weight: 600; font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase; }
+/* Home: hero with a round in progress, buttons shaped like the app's. */
+.hero{display:grid;gap:2rem;align-items:center;padding-block:2.5rem 1rem}
+@media(min-width:52rem){.hero{grid-template-columns:1.15fr 1fr;padding-block-start:4rem}}
+.hero h1{margin:0;font-size:clamp(2.75rem,10vw,4.25rem);font-weight:500;letter-spacing:-.03em}
+.hero .lede{margin:.5rem 0 1.75rem;font-size:1.25rem;color:var(--on-surface-variant)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.7rem 1.5rem;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--outline);color:var(--primary)}
+.button:hover{background:var(--surface-container)}
+.button.filled,.button.filled:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.round{margin:0;padding:1.25rem;width:100%;max-width:24rem;justify-self:center;background:var(--surface-high);border:1px solid var(--outline-variant);border-radius:var(--radius);box-shadow:var(--shadow)}
+.round-head{display:flex;align-items:center;justify-content:space-between}
+.letter{display:grid;place-items:center;width:3.5rem;height:3.5rem;border-radius:.8rem;background:var(--cream);color:var(--brand);font-size:2rem;font-weight:700;box-shadow:0 2px 6px rgb(0 0 0/.15)}
+.timer{font-size:1.75rem;font-variant-numeric:tabular-nums}
+.progress{height:.35rem;margin:1rem 0;border-radius:999px;background:var(--primary-container);overflow:hidden}.progress span{display:block;width:72%;height:100%;background:var(--primary)}
+.round dl{margin:0;display:grid;gap:.5rem}.round dl div{padding:.45rem .8rem;border:1px solid var(--outline-variant);border-radius:.6rem}
+.round dt{font-size:.75rem;color:var(--on-surface-variant)}.round dd{margin:0;font-size:1.05rem}
+.features{list-style:none;padding:0!important;display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.features li{margin:0;padding:1rem 1.15rem;background:var(--surface-low);border:1px solid var(--outline-variant);border-radius:1.1rem}
 
-main { padding-block: 0.5rem 3rem; }
-.muted { color: var(--on-surface-variant); font-size: 0.95rem; }
+/* Rules: steps, verdict cards, scores and the practice vote. */
+.flow{list-style:none;counter-reset:step;padding:0!important;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.flow li{counter-increment:step;display:flex;align-items:center;gap:.75rem;margin:0;padding:.75rem 1rem;background:var(--surface-low);border:1px solid var(--outline-variant);border-radius:1rem}
+.flow li::before{content:counter(step);flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:.55rem;background:var(--cream);color:var(--brand);font-weight:700}
+.toc{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem;padding-block:1rem;border-block:1px solid var(--outline-variant)}
+.toc a{padding:.4rem .9rem;border:1px solid var(--outline-variant);border-radius:999px;color:var(--on-surface-variant);text-decoration:none;font-size:.95rem}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem}
+.verdict,.example{padding:1.1rem 1.2rem;background:var(--surface-high);border:1px solid var(--outline-variant);border-radius:1.25rem}
+.verdict h3{display:flex;align-items:flex-start;gap:.6rem;margin:0;padding:0;border:0;font-size:1rem}
+.symbol{flex:none;margin-top:.1rem}.verdict p{margin-bottom:0;color:var(--on-surface-variant)}
+.scores{margin:1.5rem 0;display:grid;gap:.6rem}
+.scores>div{display:grid;grid-template-columns:3.5rem 1fr;align-items:center;gap:.9rem;padding:.6rem .9rem;background:var(--surface-low);border-radius:1rem}
+.scores dt{display:grid;place-items:center;height:2.75rem;border-radius:.75rem;background:var(--cream);color:var(--brand);font-size:1.35rem;font-weight:700}.scores dd{margin:0}
+.example{margin:1rem 0}.example h3{margin-top:0;padding:0;border:0}.answer{font-size:1.5rem;font-weight:600}
+.example button{padding:.65rem 1.25rem;min-height:44px;background:transparent;color:var(--primary);border:1px solid var(--outline);border-radius:999px;font-weight:600}
+.example button[aria-pressed=true]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.vote-result{font-weight:700}figcaption{color:var(--on-surface-variant);font-size:.95rem}
 
-/* Content pages: questions get an accent, the English version sits in its own card. */
-main h3 { padding-left: 0.85rem; border-left: 3px solid var(--primary); }
-main ul { padding-left: 1.25rem; }
-main li { margin: 0.3rem 0; }
-.lang {
-  margin-top: 3rem; padding: 0.5rem 1.5rem 1.5rem;
-  background: var(--surface-low); border: 1px solid var(--outline-variant); border-radius: var(--radius);
-}
-.lang::before {
-  content: "English"; display: inline-block; margin-top: 1rem; padding: 0.15rem 0.7rem; border-radius: 999px;
-  background: var(--primary-container); color: var(--on-primary-container); font-size: 0.8rem; font-weight: 600;
-}
-.lang h2 { margin-top: 0.75rem; }
-
-/* Home: hero with the round illustration, buttons shaped like the app's. */
-.hero { display: grid; gap: 2rem; align-items: center; padding-block: 2.5rem 1rem; }
-@media (min-width: 52rem) { .hero { grid-template-columns: 1.15fr 1fr; padding-block-start: 4rem; } }
-.hero h1 { margin: 0; font-size: clamp(2.75rem, 10vw, 4.25rem); font-weight: 500; letter-spacing: -0.03em; }
-.hero .lede { margin: 0.5rem 0 1.75rem; font-size: 1.25rem; color: var(--on-surface-variant); }
-.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.7rem 1.5rem;
-  border-radius: 999px; font-weight: 600; text-decoration: none; border: 1px solid var(--outline);
-  color: var(--primary); background: transparent;
-}
-.button.filled { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
-.button:hover { filter: brightness(1.05); background-color: var(--surface-container); }
-.button.filled:hover { background: var(--primary); }
-
-.round {
-  margin: 0; padding: 1.25rem; background: var(--surface-high); border-radius: var(--radius); box-shadow: var(--shadow);
-  border: 1px solid var(--outline-variant); max-width: 24rem; justify-self: center; width: 100%;
-}
-.round-head { display: flex; align-items: center; justify-content: space-between; }
-.letter {
-  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 0.8rem;
-  background: var(--cream); color: var(--brand); font-size: 2rem; font-weight: 700; box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
-}
-.timer { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
-.progress { height: 0.35rem; margin: 1rem 0; border-radius: 999px; background: var(--primary-container); overflow: hidden; }
-.progress span { display: block; width: 72%; height: 100%; background: var(--primary); }
-.round dl { margin: 0; display: grid; gap: 0.5rem; }
-.round dl div { padding: 0.45rem 0.8rem; border: 1px solid var(--outline-variant); border-radius: 0.6rem; }
-.round dt { font-size: 0.75rem; color: var(--on-surface-variant); }
-.round dd { margin: 0; font-size: 1.05rem; }
-
-.features { list-style: none; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-.features li {
-  margin: 0; padding: 1rem 1.15rem; background: var(--surface-low); border-radius: 1.1rem; border: 1px solid var(--outline-variant);
-}
-
-.site-footer { border-top: 1px solid var(--outline-variant); color: var(--on-surface-variant); font-size: 0.9rem; padding: 1.5rem 0 2.5rem; }
-.site-footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; justify-content: space-between; }
-
-@media print {
-  .nav, .actions, .round { display: none; }
-  body { background: #fff; color: #000; }
-}
+.site-footer{border-top:1px solid var(--outline-variant);color:var(--on-surface-variant);font-size:.9rem;padding:1.5rem 0 2.5rem}
+.site-footer .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
+.site-footer .wrap>:first-child{margin-right:auto}
+@media print{.nav,.languages,.actions,.round,.toc{display:none}body{background:#fff;color:#000}.verdict,.example{break-inside:avoid}.symbol{filter:none}}
